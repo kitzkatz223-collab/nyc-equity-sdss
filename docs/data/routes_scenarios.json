@@ -1,0 +1,506 @@
+{
+  "start": {
+    "longitude": -73.9678966,
+    "latitude": 40.7711075
+  },
+  "end": {
+    "longitude": -73.9630639,
+    "latitude": 40.7690695
+  },
+  "scenarios": {
+    "normal": {
+      "count": 11,
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9678966,
+                40.7711075
+              ],
+              [
+                -73.9673149,
+                40.7708629
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 1,
+            "street_name": "East 70th Street",
+            "seg_sec": 5.0,
+            "total_sec": 0.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9673149,
+                40.7708629
+              ],
+              [
+                -73.9665043,
+                40.7705218
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 2,
+            "street_name": "East 70th Street",
+            "seg_sec": 7.0,
+            "total_sec": 5.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9665043,
+                40.7705218
+              ],
+              [
+                -73.9663944,
+                40.7704755
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 3,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 12.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9663944,
+                40.7704755
+              ],
+              [
+                -73.9662922,
+                40.7704323
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 4,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 13.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9662922,
+                40.7704323
+              ],
+              [
+                -73.9649886,
+                40.7698827
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 5,
+            "street_name": "East 70th Street",
+            "seg_sec": 11.3,
+            "total_sec": 13.9
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9649886,
+                40.7698827
+              ],
+              [
+                -73.9648768,
+                40.7698355
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 6,
+            "street_name": "East 70th Street",
+            "seg_sec": 1.0,
+            "total_sec": 25.1
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9648768,
+                40.7698355
+              ],
+              [
+                -73.9646978,
+                40.7697588
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 7,
+            "street_name": "East 70th Street",
+            "seg_sec": 1.6,
+            "total_sec": 26.1
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9646978,
+                40.7697588
+              ],
+              [
+                -73.9645868,
+                40.7697112
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 8,
+            "street_name": "East 70th Street",
+            "seg_sec": 1.0,
+            "total_sec": 27.6
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9645868,
+                40.7697112
+              ],
+              [
+                -73.963274,
+                40.7691579
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 9,
+            "street_name": "East 70th Street",
+            "seg_sec": 11.3,
+            "total_sec": 28.6
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.963274,
+                40.7691579
+              ],
+              [
+                -73.9631686,
+                40.7691137
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 10,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 39.9
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9631686,
+                40.7691137
+              ],
+              [
+                -73.9630639,
+                40.7690695
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 11,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 40.8
+          }
+        }
+      ]
+    },
+    "lexington_closed": {
+      "count": 11,
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9678966,
+                40.7711075
+              ],
+              [
+                -73.9673149,
+                40.7708629
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 1,
+            "street_name": "East 70th Street",
+            "seg_sec": 5.0,
+            "total_sec": 0.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9673149,
+                40.7708629
+              ],
+              [
+                -73.9665043,
+                40.7705218
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 2,
+            "street_name": "East 70th Street",
+            "seg_sec": 7.0,
+            "total_sec": 5.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9665043,
+                40.7705218
+              ],
+              [
+                -73.9663944,
+                40.7704755
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 3,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 12.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9663944,
+                40.7704755
+              ],
+              [
+                -73.9662922,
+                40.7704323
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 4,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 13.0
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9662922,
+                40.7704323
+              ],
+              [
+                -73.9649886,
+                40.7698827
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 5,
+            "street_name": "East 70th Street",
+            "seg_sec": 11.3,
+            "total_sec": 13.9
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9649886,
+                40.7698827
+              ],
+              [
+                -73.9648768,
+                40.7698355
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 6,
+            "street_name": "East 70th Street",
+            "seg_sec": 1.0,
+            "total_sec": 25.1
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9648768,
+                40.7698355
+              ],
+              [
+                -73.9646978,
+                40.7697588
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 7,
+            "street_name": "East 70th Street",
+            "seg_sec": 1.6,
+            "total_sec": 26.1
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9646978,
+                40.7697588
+              ],
+              [
+                -73.9645868,
+                40.7697112
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 8,
+            "street_name": "East 70th Street",
+            "seg_sec": 1.0,
+            "total_sec": 27.6
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9645868,
+                40.7697112
+              ],
+              [
+                -73.963274,
+                40.7691579
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 9,
+            "street_name": "East 70th Street",
+            "seg_sec": 11.3,
+            "total_sec": 28.6
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.963274,
+                40.7691579
+              ],
+              [
+                -73.9631686,
+                40.7691137
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 10,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 39.9
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -73.9631686,
+                40.7691137
+              ],
+              [
+                -73.9630639,
+                40.7690695
+              ]
+            ]
+          },
+          "properties": {
+            "seq": 11,
+            "street_name": "East 70th Street",
+            "seg_sec": 0.9,
+            "total_sec": 40.8
+          }
+        }
+      ]
+    }
+  }
+}

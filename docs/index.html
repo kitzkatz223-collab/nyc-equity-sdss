@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC Spatial Decision Support System</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+  --navy:#172b4d;
+  --blue:#2878b5;
+  --light:#f3f6fa;
+  --white:#fff;
+  --green:#23865b;
+  --border:#dce3eb;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:#263445;
+  background:var(--light);
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:24px 5%;
+}
+header h1 { margin:0 0 8px; font-size:25px; }
+header p { margin:0; color:#d5e3f3; }
+main {
+  max-width:1400px;
+  margin:auto;
+  padding:24px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:350px 1fr;
+  gap:20px;
+}
+.card {
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  margin-bottom:18px;
+}
+.card h2 { margin-top:0; font-size:18px; }
+label { display:block; margin:13px 0 5px; font-weight:bold; }
+select,button,input {
+  font:inherit;
+}
+select {
+  width:100%;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:6px;
+}
+input[type=range] { width:100%; }
+button {
+  border:0;
+  border-radius:6px;
+  background:var(--blue);
+  color:white;
+  padding:10px 14px;
+  cursor:pointer;
+  margin:5px 4px 5px 0;
+}
+button:hover { opacity:.88; }
+button.secondary { background:#526579; }
+.metric {
+  font-size:27px;
+  font-weight:bold;
+  color:var(--blue);
+}
+.small { color:#697789; font-size:13px; }
+#map {
+  width:100%;
+  height:520px;
+  border-radius:8px;
+}
+.weights {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:5px 12px;
+  align-items:center;
+}
+.weights input { grid-column:1 / 3; }
+.results {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.stat {
+  padding:14px;
+  background:#f1f6fb;
+  border-radius:8px;
+}
+.bar-row {
+  display:grid;
+  grid-template-columns:110px 1fr 55px;
+  gap:8px;
+  align-items:center;
+  margin:12px 0;
+}
+.bar {
+  height:13px;
+  background:#e4eaf1;
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar-fill {
+  height:100%;
+  background:var(--blue);
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+th,td {
+  padding:9px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+}
+th { background:#f1f5f9; }
+#status { font-size:13px; margin-top:10px; }
+.good { color:var(--green); }
+.error { color:#b42318; }
+footer {
+  text-align:center;
+  padding:25px;
+  color:#6d7b8a;
+}
+@media(max-width:850px) {
+  .grid { grid-template-columns:1fr; }
+  .results { grid-template-columns:1fr; }
+  main { padding:12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NYC Spatial Decision Support System</h1>
+  <p>Neighborhood equity analysis · Multi-criteria decision analysis · Spatial routing</p>
+</header>
+
+<main>
+<div class="grid">
+
+<aside>
+  <section class="card">
+    <h2>Stakeholder preferences</h2>
+    <label for="preset">Select stakeholder profile</label>
+    <select id="preset">
+      <option value="balanced">Balanced community</option>
+      <option value="transit">Transit advocate</option>
+      <option value="accessibility">Accessibility advocate</option>
+      <option value="parks">Parks and environment</option>
+      <option value="equity">Equity-focused planner</option>
+    </select>
+    <p class="small">Presets adjust the relative importance of transit, accessibility, and parkland.</p>
+  </section>
+
+  <section class="card">
+    <h2>MCDA configuration</h2>
+    <label for="method">Scoring method</label>
+    <select id="method">
+      <option value="wlc">Weighted Linear Combination (WLC)</option>
+      <option value="fuzzy_and">Fuzzy-AND</option>
+    </select>
+
+    <div class="weights">
+      <label for="transit">Transit access</label>
+      <strong id="transitValue">0.34</strong>
+      <input id="transit" type="range" min="0" max="1" step="0.01" value="0.34">
+
+      <label for="ada">ADA accessibility</label>
+      <strong id="adaValue">0.33</strong>
+      <input id="ada" type="range" min="0" max="1" step="0.01" value="0.33">
+
+      <label for="parks">Parkland access</label>
+      <strong id="parksValue">0.33</strong>
+      <input id="parks" type="range" min="0" max="1" step="0.01" value="0.33">
+    </div>
+
+    <p class="small" id="weightTotal">Total weight: 1.00</p>
+    <label for="minimum">Minimum score</label>
+    <input id="minimum" type="range" min="0" max="1" step="0.01" value="0">
+    <strong id="minimumValue">0.00</strong>
+    <br><br>
+    <button id="updateScores">Update analysis</button>
+    <p class="small">WLC requires weights to sum to 1. Fuzzy-AND uses the minimum criterion score.</p>
+  </section>
+
+  <section class="card">
+    <h2>API status</h2>
+    <div class="metric" id="apiStatus">Checking...</div>
+    <p class="small" id="apiDetails">Connecting to the Flask API.</p>
+  </section>
+
+  <section class="card">
+    <h2>Routing scenario</h2>
+    <label for="closure">Scenario</label>
+    <select id="closure">
+      <option value="false">Normal street network</option>
+      <option value="true">Lexington Avenue closed</option>
+    </select>
+    <button id="routeButton">Calculate route</button>
+    <p id="routeStatus" class="small">Ready to calculate a route.</p>
+  </section>
+</aside>
+
+<div>
+  <section class="card">
+    <h2>NYC neighborhood equity map</h2>
+    <p class="small">Neighborhood polygons are colored by their SDSS scores.</p>
+    <div id="map"></div>
+    <p class="small">Blue represents lower scores; green represents higher scores.</p>
+  </section>
+
+  <section class="card">
+    <h2>Analysis summary</h2>
+    <div class="results">
+      <div class="stat">
+        <div class="small">Neighborhoods</div>
+        <div class="metric" id="count">—</div>
+      </div>
+      <div class="stat">
+        <div class="small">Highest score</div>
+        <div class="metric" id="highest">—</div>
+      </div>
+      <div class="stat">
+        <div class="small">Scoring method</div>
+        <div class="metric" id="currentMethod" style="font-size:19px">WLC</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Average score by borough</h2>
+    <div id="boroughBars">Waiting for analysis...</div>
+  </section>
+
+  <section class="card">
+    <h2>Top neighborhood results</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Neighborhood</th>
+            <th>Borough</th>
+            <th>Score</th>
+            <th>Rank</th>
+          </tr>
+        </thead>
+        <tbody id="topResults">
+          <tr><td colspan="4">Waiting for API...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Hunter College 5-minute isochrone</h2>
+    <p class="small">Spatial service-area polygon retrieved from PostGIS.</p>
+    <button id="isoButton">Load isochrone</button>
+    <p id="isoStatus" class="small"></p>
+  </section>
+</div>
+</div>
+</main>
+
+<footer>
+  NYC Spatial Decision Support System · GTECH 732 · Lab 12
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="static-mode.js"></script>
+<script>
+const API = window.location.protocol === "file:"
+  ? "http://127.0.0.1:5000"
+  : window.location.origin;
+
+const map = L.map("map").setView([40.758, -73.96], 11);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors"
+}).addTo(map);
+
+let neighborhoodLayer = null;
+let isochroneLayer = null;
+let routeLayer = null;
+
+const presets = {
+  balanced: [0.34, 0.33, 0.33],
+  transit: [0.70, 0.15, 0.15],
+  accessibility: [0.15, 0.70, 0.15],
+  parks: [0.15, 0.15, 0.70],
+  equity: [0.40, 0.40, 0.20]
+};
+
+function setWeights(values) {
+  ["transit", "ada", "parks"].forEach((id, i) => {
+    document.getElementById(id).value = values[i];
+  });
+  updateWeightLabels();
+}
+
+function getWeights() {
+  return ["transit", "ada", "parks"].map(id =>
+    Number(document.getElementById(id).value)
+  );
+}
+
+function updateWeightLabels() {
+  const ids = ["transit", "ada", "parks"];
+  const values = getWeights();
+  ids.forEach((id, i) => {
+    document.getElementById(id + "Value").textContent =
+      values[i].toFixed(2);
+  });
+  const total = values.reduce((a,b) => a+b, 0);
+  document.getElementById("weightTotal").textContent =
+    "Total weight: " + total.toFixed(2);
+  document.getElementById("minimumValue").textContent =
+    Number(document.getElementById("minimum").value).toFixed(2);
+}
+
+document.getElementById("preset").addEventListener("change", e => {
+  setWeights(presets[e.target.value]);
+  updateScores();
+});
+
+["transit", "ada", "parks", "minimum"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    updateWeightLabels();
+  });
+});
+
+document.getElementById("updateScores").addEventListener("click", updateScores);
+document.getElementById("method").addEventListener("change", updateScores);
+
+function scoreColor(score) {
+  const s = Math.max(0, Math.min(1, Number(score) || 0));
+  const red = Math.round(35 + (1-s)*160);
+  const green = Math.round(90 + s*120);
+  const blue = Math.round(180 - s*100);
+  return `rgb(${red},${green},${blue})`;
+}
+
+async function checkHealth() {
+  try {
+    const response = await fetch(API + "/api/health");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "API error");
+    document.getElementById("apiStatus").textContent = "Online";
+    document.getElementById("apiStatus").className = "metric good";
+    document.getElementById("apiDetails").textContent =
+      "PostGIS " + data.postgis;
+  } catch (error) {
+    document.getElementById("apiStatus").textContent = "Offline";
+    document.getElementById("apiStatus").className = "metric error";
+    document.getElementById("apiDetails").textContent = error.message;
+  }
+}
+
+async function updateScores() {
+  const method = document.getElementById("method").value;
+  const [transit, ada, parks] = getWeights();
+  const minimum = Number(document.getElementById("minimum").value);
+
+  if (method === "wlc" && Math.abs(transit + ada + parks - 1) > 0.005) {
+    alert("For WLC, the three weights must sum to 1.00.");
+    return;
+  }
+
+  const params = new URLSearchParams({
+    method,
+    w_transit: transit,
+    w_ada: ada,
+    w_parks: parks,
+    min_score: minimum
+  });
+
+  document.getElementById("topResults").innerHTML =
+    "<tr><td colspan='4'>Loading...</td></tr>";
+
+  try {
+    const response = await fetch(API + "/api/score?" + params);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Score request failed");
+
+    const rows = data.results;
+    document.getElementById("count").textContent = data.count;
+    document.getElementById("currentMethod").textContent =
+      method === "wlc" ? "WLC" : "Fuzzy-AND";
+
+    const highest = rows.reduce((a,b) =>
+      Number(b.sdss_score) > Number(a.sdss_score) ? b : a, rows[0]);
+    document.getElementById("highest").textContent =
+      highest ? Number(highest.sdss_score).toFixed(3) : "—";
+
+    if (neighborhoodLayer) map.removeLayer(neighborhoodLayer);
+
+    const features = rows.filter(r => r.geometry).map(r => ({
+      type:"Feature",
+      properties:r,
+      geometry:r.geometry
+    }));
+
+    neighborhoodLayer = L.geoJSON({
+      type:"FeatureCollection",
+      features
+    }, {
+      style: feature => ({
+        color:"#ffffff",
+        weight:0.7,
+        fillColor:scoreColor(feature.properties.sdss_score),
+        fillOpacity:0.65
+      }),
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties;
+        layer.bindPopup(
+          "<b>" + p.neighborhood + "</b><br>" +
+          p.borough + "<br>Score: " +
+          Number(p.sdss_score).toFixed(3) +
+          "<br>Borough rank: " + p.boro_rank
+        );
+      }
+    }).addTo(map);
+
+    if (features.length) map.fitBounds(neighborhoodLayer.getBounds());
+
+    const top = [...rows].sort((a,b) =>
+      Number(b.sdss_score)-Number(a.sdss_score)).slice(0,10);
+
+    document.getElementById("topResults").innerHTML = top.map(r =>
+      `<tr><td>${r.neighborhood}</td><td>${r.borough}</td>
+       <td>${Number(r.sdss_score).toFixed(3)}</td>
+       <td>${r.boro_rank}</td></tr>`
+    ).join("");
+
+    const boroughs = {};
+    rows.forEach(r => {
+      if (!boroughs[r.borough]) boroughs[r.borough] = [];
+      boroughs[r.borough].push(Number(r.sdss_score));
+    });
+
+    const averages = Object.entries(boroughs).map(([name, scores]) => ({
+      name,
+      average: scores.reduce((a,b)=>a+b,0)/scores.length
+    }));
+
+    document.getElementById("boroughBars").innerHTML =
+      averages.map(b => `
+        <div class="bar-row">
+          <span>${b.name}</span>
+          <div class="bar"><div class="bar-fill"
+            style="width:${Math.max(0,Math.min(100,b.average*100))}%">
+          </div></div>
+          <strong>${b.average.toFixed(3)}</strong>
+        </div>
+      `).join("");
+
+  } catch (error) {
+    document.getElementById("topResults").innerHTML =
+      `<tr><td colspan="4">${error.message}</td></tr>`;
+  }
+}
+
+async function loadIsochrone() {
+  try {
+    const response = await fetch(API + "/api/isochrone");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Isochrone failed");
+
+    if (isochroneLayer) map.removeLayer(isochroneLayer);
+
+    const features = data.results.map(r => ({
+      type:"Feature",
+      properties:{name:"Hunter College 5-minute isochrone"},
+      geometry:r.geometry
+    }));
+
+    isochroneLayer = L.geoJSON({
+      type:"FeatureCollection", features
+    }, {
+      style:{
+        color:"#d97706",
+        weight:2,
+        fillColor:"#fbbf24",
+        fillOpacity:0.2
+      }
+    }).addTo(map);
+
+    map.fitBounds(isochroneLayer.getBounds());
+    document.getElementById("isoStatus").textContent =
+      "Loaded " + data.count + " isochrone polygon.";
+  } catch (error) {
+    document.getElementById("isoStatus").textContent = error.message;
+  }
+}
+
+async function calculateRoute() {
+  const close = document.getElementById("closure").value;
+  const params = new URLSearchParams({
+    lon1:-73.98502720,
+    lat1:40.75866790,
+    lon2:-73.98507950,
+    lat2:40.75859680,
+    close_lexington:close
+  });
+
+  try {
+    const response = await fetch(API + "/api/route?" + params);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Route failed");
+    if (!data.count) throw new Error("No route found for these endpoints.");
+
+    if (routeLayer) map.removeLayer(routeLayer);
+
+    const features = data.results.map(r => ({
+      type:"Feature",
+      properties:r,
+      geometry:r.geometry
+    }));
+
+    routeLayer = L.geoJSON({
+      type:"FeatureCollection", features
+    }, {
+      style:{color:"#e11d48",weight:5}
+    }).addTo(map);
+
+    map.fitBounds(routeLayer.getBounds(),{padding:[40,40]});
+
+    document.getElementById("routeStatus").textContent =
+      data.results.map(r =>
+        r.street_name + " · " + r.seg_sec + " seconds"
+      ).join("; ");
+  } catch (error) {
+    document.getElementById("routeStatus").textContent = error.message;
+  }
+}
+
+document.getElementById("isoButton").addEventListener("click", loadIsochrone);
+document.getElementById("routeButton").addEventListener("click", calculateRoute);
+
+updateWeightLabels();
+checkHealth();
+updateScores();
+</script>
+</body>
+</html>
